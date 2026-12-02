@@ -446,6 +446,42 @@
           "default": [],
           "markdownDescription": "List of packages you'd like to be left out of completions, symbol searches, and code actions.\n\nEx. `akka.actor.typed.javadsl` will ensure nothing in the `javadsl` package gets recommended to you.\n\nYou can find the list of default exclusions [here on the Metals website](https://scalameta.org/metals/docs/editors/user-configuration/#excluded-packages).\n\nIf you need to remove one of the defaults, you can simply include it and preface it with `--`."
         },
+        "metals.includeDocSymbols": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "file",
+              "module",
+              "namespace",
+              "package",
+              "class",
+              "method",
+              "property",
+              "field",
+              "constructor",
+              "enum",
+              "interface",
+              "function",
+              "variable",
+              "constant",
+              "string",
+              "number",
+              "boolean",
+              "array",
+              "object",
+              "key",
+              "null",
+              "enumMember",
+              "struct",
+              "event",
+              "operator",
+              "typeParameter"
+            ]
+          },
+          "default": [],
+          "markdownDescription": "Only show document symbols of these kinds in the editor. Supported kinds include `class`, `method`, and `variable`. An empty list shows all symbols."
+        },
         "metals.inlayHints.inferredTypes.enable": {
           "type": "boolean",
           "markdownDescription": "Enable/disable inlay hints for inferred variable types and method return types.\n```scala \n\n val x/*: List[Int]*/ = List(1)\n def foo(x: Int)/*: Option[Int]*/ = Some(x)\n```"
