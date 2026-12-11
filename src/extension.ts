@@ -53,6 +53,7 @@ import { DecorationsRangesDidChange } from "./decorationProtocol";
 import { clearTimeout } from "timers";
 import { increaseIndentPattern } from "./indentPattern";
 import { gotoLocation, WindowLocation } from "./goToLocation";
+import { createLspMiddleware } from "./lspMiddleware";
 import { openSymbolSearch } from "./openSymbolSearch";
 import {
   createFindInFilesTreeView,
@@ -709,9 +710,7 @@ async function launchMetalsWithServerOptions(
     revealOutputChannelOn: RevealOutputChannelOn.Never,
     outputChannel: outputChannel as LogOutputChannel,
     initializationOptions,
-    middleware: {
-      provideHover: hoverLinksMiddlewareHook,
-    },
+    middleware: createLspMiddleware(hoverLinksMiddlewareHook),
     markdown: {
       isTrusted: true,
     },
