@@ -88,11 +88,14 @@ export function calcServerDependency(serverVersion: string): string {
   if (serverVersion.includes(":")) {
     return serverVersion;
   } else {
+    const use3 =
+      semver.gt(serverVersion, "2.0.0-RC1") ||
+      (serverVersion.startsWith("2.0.0") && serverVersion.endsWith("SNAPSHOT"));
     const use213 =
       semver.gt(serverVersion, "0.11.2") ||
       (serverVersion.startsWith("0.11.2") &&
         serverVersion.endsWith("SNAPSHOT"));
-    const binaryVersion = use213 ? "2.13" : "2.12";
+    const binaryVersion = use3 ? "3" : use213 ? "2.13" : "2.12";
     return `org.scalameta:metals_${binaryVersion}:${serverVersion}`;
   }
 }
