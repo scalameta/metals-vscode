@@ -1474,7 +1474,7 @@
     "mocha": "^11.8.0",
     "ovsx": "1.4.0",
     "prettier": "3.10.2",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "sinon": "^22.1.0",
     "ts-mocha": "^10.1.0",
     "typescript": "6.0.3"
