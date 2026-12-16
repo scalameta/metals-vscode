@@ -1472,7 +1472,7 @@
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-mocha": "^12.0.2",
     "mocha": "^11.8.0",
-    "ovsx": "1.4.0",
+    "ovsx": "1.5.0",
     "prettier": "3.10.2",
     "rimraf": "^6.1.4",
     "sinon": "^22.1.0",
