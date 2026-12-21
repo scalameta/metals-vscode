@@ -5,6 +5,7 @@ import { spawn } from "promisify-child-process";
 import { FileSystemError, FileType, Uri } from "vscode";
 import {
   JarFileSystemProvider,
+  toFileSystemPath,
   translateJarFsToJar,
   translateJarToJarFs,
 } from "../../../jarFileSystemProvider";
@@ -108,6 +109,37 @@ suite("jar URI translation", () => {
     assert.ok(reconstructed.startsWith("jar:file:"));
     assert.ok(reconstructed.includes("My%20Libraries"));
     assert.ok(reconstructed.endsWith("!/com/example/Foo.scala"));
+  });
+});
+
+suite("JAR filesystem paths", () => {
+  test("drops the leading slash before a Windows drive letter", () => {
+    const windowsJarFs = translateJarToJarFs(
+      Uri.parse(
+        "jar:file:///C:/Users/me/AppData/Local/Coursier/cache/os-lib_3-0.11.10-sources.jar!/Path.scala",
+      ),
+    );
+    const jarPath = new URLSearchParams(windowsJarFs.query).get("jarPath");
+
+    assert.strictEqual(
+      toFileSystemPath(jarPath ?? "", "win32"),
+      "C:/Users/me/AppData/Local/Coursier/cache/os-lib_3-0.11.10-sources.jar",
+    );
+  });
+
+  test("keeps native Windows and POSIX paths unchanged", () => {
+    assert.strictEqual(
+      toFileSystemPath("C:\\Users\\me\\lib.jar", "win32"),
+      "C:\\Users\\me\\lib.jar",
+    );
+    assert.strictEqual(
+      toFileSystemPath("/home/user/lib.jar", "win32"),
+      "/home/user/lib.jar",
+    );
+    assert.strictEqual(
+      toFileSystemPath("/C:/Users/me/lib.jar", "linux"),
+      "/C:/Users/me/lib.jar",
+    );
   });
 });
 

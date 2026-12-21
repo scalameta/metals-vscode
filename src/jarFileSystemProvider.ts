@@ -311,6 +311,16 @@ export class JarFileSystemProvider implements FileSystemProvider {
    * Resolve a jar-fs URI to its JAR file path and internal path components.
    */
   private resolveJarComponents(uri: Uri): JarUriComponents | undefined {
+    const components = this.resolveRawJarComponents(uri);
+    return (
+      components && {
+        jarPath: toFileSystemPath(components.jarPath),
+        internalPath: components.internalPath,
+      }
+    );
+  }
+
+  private resolveRawJarComponents(uri: Uri): JarUriComponents | undefined {
     // First, try to extract from query parameter (self-contained URI)
     const fromQuery = this.parseJarFsUriFromQuery(uri);
     if (fromQuery) {
@@ -585,11 +595,28 @@ export function translateJarToJarFs(
 }
 
 /**
+ * Convert a JAR path taken from a URI into a path usable by Node's fs APIs.
+ *
+ * jar: URIs on Windows carry paths like `/C:/Users/...`. Node resolves such a
+ * path against the current drive root, producing `C:\C:\Users\...`, so the
+ * leading slash before the drive letter has to be dropped.
+ */
+export function toFileSystemPath(
+  jarPath: string,
+  platform: NodeJS.Platform = process.platform,
+): string {
+  if (platform === "win32" && /^\/[A-Za-z]:/.test(jarPath)) {
+    return jarPath.substring(1);
+  }
+  return jarPath;
+}
+
+/**
  * Check if a JAR file exists on the filesystem.
  */
 export function jarExists(jarPath: string): boolean {
   try {
-    return fs.existsSync(jarPath);
+    return fs.existsSync(toFileSystemPath(jarPath));
   } catch {
     return false;
   }
