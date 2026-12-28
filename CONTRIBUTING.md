@@ -9,6 +9,7 @@ for Visual Studio Code.
 Make sure you have the following applications installed on your machine:
 
 - `git` for cloning this repository
+- Node.js 24.5 or later for installing project dependencies
 - `yarn` for building a local version of the extension
 - Visual Studio Code (`code` from the console)
 
