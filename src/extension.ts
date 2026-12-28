@@ -1582,7 +1582,8 @@ async function launchMetalsWithServerOptions(
         if (editor && isSupportedLanguage(editor.document.languageId)) {
           client.sendNotification(
             MetalsDidFocusType,
-            editor.document.uri.toString(),
+            // The server doesn't know the client-only jar-fs scheme
+            translateJarFsToJar(editor.document.uri),
           );
         }
       });

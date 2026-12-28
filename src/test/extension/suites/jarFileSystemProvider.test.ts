@@ -110,6 +110,17 @@ suite("jar URI translation", () => {
     assert.ok(reconstructed.includes("My%20Libraries"));
     assert.ok(reconstructed.endsWith("!/com/example/Foo.scala"));
   });
+
+  test("translates a serialized Windows jar-fs URI without a registry entry", () => {
+    const jarFs = Uri.parse(
+      "jar-fs:/kyo-system_3-1.0.0-RC7-sources.jar/kyo/Process.scala?jarPath%3D%252FC%253A%252FUsers%252Fme%252Fkyo-system_3-1.0.0-RC7-sources.jar",
+    );
+
+    assert.strictEqual(
+      translateJarFsToJar(jarFs),
+      "jar:file:///c%3A/Users/me/kyo-system_3-1.0.0-RC7-sources.jar!/kyo/Process.scala",
+    );
+  });
 });
 
 suite("JAR filesystem paths", () => {
