@@ -195,6 +195,36 @@ suite("JarFileSystemProvider archive indexing", () => {
     assert.ok(source.includes("class Option"));
   });
 
+  test("query-free documents keep their archive when the JAR root is replaced", async () => {
+    const jarName = path.basename(jarPath);
+    const jarRoot = `jar:${Uri.file(jarPath).toString()}!/`;
+    const original = `${jarRoot}scala/Option.scala`;
+    translateJarToJarFs(Uri.parse(original), original);
+
+    const sibling = Uri.from({
+      scheme: "jar-fs",
+      path: `/${jarName}/scala/Function1.scala`,
+    });
+    const unopened = Uri.from({
+      scheme: "jar-fs",
+      path: `/${jarName}/scala/Predef.scala`,
+    });
+    await provider.readFile(sibling);
+
+    const otherRoot = `jar:file:///other/${jarName}!/`;
+    const replacement = `${otherRoot}scala/Option.scala`;
+    translateJarToJarFs(Uri.parse(replacement), replacement);
+
+    assert.strictEqual(
+      translateJarFsToJar(unopened),
+      `${otherRoot}scala/Predef.scala`,
+    );
+    assert.strictEqual(
+      translateJarFsToJar(sibling),
+      `${jarRoot}scala/Function1.scala`,
+    );
+  });
+
   test("readDirectory still lists package hierarchies", async () => {
     const root = new Map(await provider.readDirectory(jarFsUri("")));
     const scala = new Map(await provider.readDirectory(jarFsUri("scala")));
