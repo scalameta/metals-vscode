@@ -266,11 +266,13 @@ export class JarFileSystemProvider implements FileSystemProvider {
       throw FileSystemError.FileNotFound(uri);
     }
 
+    const jarUri = translateJarFsToJar(uri);
     const content = await this.readJarEntry(
       components.jarPath,
       components.internalPath,
     );
     this.contentCache.set(key, content);
+    jarFsToJarUri.set(key, jarUri);
     return content;
   }
 

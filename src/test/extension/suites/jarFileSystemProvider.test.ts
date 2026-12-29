@@ -110,6 +110,17 @@ suite("jar URI translation", () => {
     assert.ok(reconstructed.includes("My%20Libraries"));
     assert.ok(reconstructed.endsWith("!/com/example/Foo.scala"));
   });
+
+  test("translates a serialized Windows jar-fs URI without a registry entry", () => {
+    const jarFs = Uri.parse(
+      "jar-fs:/kyo-system_3-1.0.0-RC7-sources.jar/kyo/Process.scala?jarPath%3D%252FC%253A%252FUsers%252Fme%252Fkyo-system_3-1.0.0-RC7-sources.jar",
+    );
+
+    assert.strictEqual(
+      translateJarFsToJar(jarFs),
+      "jar:file:///c%3A/Users/me/kyo-system_3-1.0.0-RC7-sources.jar!/kyo/Process.scala",
+    );
+  });
 });
 
 suite("JAR filesystem paths", () => {
@@ -182,6 +193,36 @@ suite("JarFileSystemProvider archive indexing", () => {
     assert.ok(fileStat.size > 0);
     assert.ok(source.includes("package scala"));
     assert.ok(source.includes("class Option"));
+  });
+
+  test("query-free documents keep their archive when the JAR root is replaced", async () => {
+    const jarName = path.basename(jarPath);
+    const jarRoot = `jar:${Uri.file(jarPath).toString()}!/`;
+    const original = `${jarRoot}scala/Option.scala`;
+    translateJarToJarFs(Uri.parse(original), original);
+
+    const sibling = Uri.from({
+      scheme: "jar-fs",
+      path: `/${jarName}/scala/Function1.scala`,
+    });
+    const unopened = Uri.from({
+      scheme: "jar-fs",
+      path: `/${jarName}/scala/Predef.scala`,
+    });
+    await provider.readFile(sibling);
+
+    const otherRoot = `jar:file:///other/${jarName}!/`;
+    const replacement = `${otherRoot}scala/Option.scala`;
+    translateJarToJarFs(Uri.parse(replacement), replacement);
+
+    assert.strictEqual(
+      translateJarFsToJar(unopened),
+      `${otherRoot}scala/Predef.scala`,
+    );
+    assert.strictEqual(
+      translateJarFsToJar(sibling),
+      `${jarRoot}scala/Function1.scala`,
+    );
   });
 
   test("readDirectory still lists package hierarchies", async () => {
