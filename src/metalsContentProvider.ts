@@ -11,6 +11,7 @@ import { LanguageClient } from "vscode-languageclient/node";
 import { executeCommand } from "./util";
 import { ServerCommands } from "./interfaces/ServerCommands";
 import { isSupportedLanguage } from "./isSupportedLanguage";
+import { translateJarFsToJar } from "./jarFileSystemProvider";
 
 export interface DecoderResponse {
   requestedUri: string;
@@ -55,6 +56,17 @@ type DecodeExtension =
   | "semanticdb-proto"
   | "tasty-decoded";
 
+/** Virtual document URI that asks Metals to decode the given resource. */
+export function toMetalsDecodeUri(
+  uri: Uri,
+  decodeExtension: DecodeExtension,
+): Uri {
+  // The server doesn't know the client-only jar-fs scheme
+  return Uri.parse(
+    `metalsDecode:${translateJarFsToJar(uri)}.${decodeExtension}`,
+  );
+}
+
 export async function decodeAndShowFile(
   client: LanguageClient,
   metalsFileProvider: MetalsFileProvider,
@@ -98,7 +110,7 @@ export async function decodeAndShowFile(
           client,
           "metals.choose-class",
           {
-            textDocument: { uri: currentUri.toString() },
+            textDocument: { uri: translateJarFsToJar(currentUri) },
             kind: decodeExtension === "tasty-decoded" ? "tasty" : "class",
           },
         );
@@ -110,9 +122,7 @@ export async function decodeAndShowFile(
       }
 
       if (uriToResource) {
-        uriWithParams = Uri.parse(
-          `metalsDecode:${uriToResource.toString()}.${decodeExtension}`,
-        );
+        uriWithParams = toMetalsDecodeUri(uriToResource, decodeExtension);
       }
     }
 
