@@ -1487,7 +1487,7 @@
     "node-fetch": "^3.3.2",
     "promisify-child-process": "4.1.2",
     "semver": "^7.8.6",
-    "shell-quote": "^1.12.0",
+    "shell-quote": "^1.12.1",
     "vscode-languageclient": "12.0.0",
     "vscode-languageserver-protocol": "3.18.7",
     "yauzl": "^3.4.0"
